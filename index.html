@@ -3,207 +3,331 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ꜰᴜɴᴄᴛɪᴏɴ → ʟᴏᴏᴩ ɢᴇɴᴇʀᴀᴛᴏʀ</title>
+<title>Function → Loop</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; }
+  html, body { min-height: 100%; }
   body {
     font-family: 'Cascadia Code', 'Fira Code', monospace;
-    font-size: 0.8rem;
-    line-height: 1.6;
-    color: #e6e6e6;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: #f3f0ea;
+    background: #050403;
     overflow-x: hidden;
     position: relative;
   }
+
   #bgVideo {
     position: fixed;
-    top: 0;
-    left: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    z-index: -2;
+    z-index: -5;
   }
   #bgOverlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: radial-gradient(circle at 50% 0%, rgba(10,10,20,0.55), rgba(4,4,10,0.88));
-    z-index: -1;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255,170,70,0.14), transparent 55%),
+      linear-gradient(180deg, rgba(5,4,3,0.2) 0%, rgba(5,4,3,0.75) 100%);
+    z-index: -4;
   }
-  #soundBtn {
-    display: none;
+  #vignette {
+    position: fixed;
+    inset: 0;
+    box-shadow: inset 0 0 200px 60px rgba(0,0,0,0.7);
+    pointer-events: none;
+    z-index: -3;
   }
-  .wrap {
-    max-width: 960px;
+  #soundBtn { display: none; }
+
+  .shell {
+    max-width: 900px;
     margin: 0 auto;
-    padding: 48px 24px 64px;
+    padding: 64px 22px 90px;
     position: relative;
+    z-index: 2;
   }
-  header {
-    text-align: center;
-    margin-bottom: 36px;
+
+  .topRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 40px;
   }
-  header h1 {
-    font-size: 1.8rem;
-    font-weight: 800;
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.62rem;
+    letter-spacing: 2.6px;
+    text-transform: uppercase;
+    color: #eed3ac;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(255,180,90,0.1);
+    border: 1px solid rgba(255,180,90,0.28);
+  }
+  .badge .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #ffb45a;
+    box-shadow: 0 0 10px #ffb45a;
+  }
+  .pill {
+    font-size: 0.6rem;
     letter-spacing: 2px;
-    background: linear-gradient(90deg, #8ab4ff, #da77f2, #74c0fc);
+    text-transform: uppercase;
+    color: #b8a37f;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .pill b { color: #ffb45a; font-weight: 700; }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+    font-size: 0.62rem;
+    letter-spacing: 2.6px;
+    text-transform: uppercase;
+    color: #a89878;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: linear-gradient(90deg, #ffb45a, transparent);
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5.5vw, 3rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -1.2px;
+    color: #fbf7f0;
+    margin-bottom: 20px;
+  }
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #ffb45a, #f0a8ff, #7ee8fa);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    margin-bottom: 8px;
   }
-  header p {
-    color: #9aa0b0;
-    font-size: 0.78rem;
-    letter-spacing: 0.5px;
+  .lede {
+    color: #c2b8a6;
+    font-size: 0.86rem;
+    line-height: 1.8;
+    margin-bottom: 30px;
+    max-width: 540px;
   }
-  .panel {
-    background: rgba(14, 14, 22, 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 18px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
-  }
-  h3 {
-    color: #8ab4ff;
-    font-size: 0.78rem;
-    margin: 0 0 10px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  h3::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #8ab4ff;
-    box-shadow: 0 0 8px #8ab4ff;
-  }
-  textarea, pre {
-    width: 100%;
-    background: rgba(6, 6, 12, 0.85);
-    color: #e6e6e6;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-    padding: 14px;
-    font-family: 'Cascadia Code', 'Fira Code', monospace;
-    font-size: 0.78rem;
-    line-height: 1.55;
-    outline: none;
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-  textarea { height: 240px; resize: vertical; }
-  textarea:focus {
-    border-color: #4a6fa5;
-    box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.18);
-  }
-  pre {
-    max-height: 560px;
-    overflow: auto;
-    white-space: pre;
-  }
-  pre::-webkit-scrollbar, textarea::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  pre::-webkit-scrollbar-thumb, textarea::-webkit-scrollbar-thumb {
-    background: #2a2a38;
-    border-radius: 4px;
-  }
-  .btnRow {
+
+  .chips {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
+    margin-bottom: 34px;
+  }
+  .chips .c {
+    font-size: 0.62rem;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #c8b593;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+  }
+  .chips .c b { color: #ffb45a; font-weight: 700; }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,180,90,0.3), rgba(240,168,255,0.3), transparent);
+    margin-bottom: 30px;
+  }
+
+  .window {
+    background: rgba(16, 13, 10, 0.72);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .windowBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 22px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.025);
+  }
+  .windowBar .label {
+    font-size: 0.66rem;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: #c4ae88;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .windowBar .label::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #ffb45a;
+    box-shadow: 0 0 10px #ffb45a;
+  }
+  .windowBar .dots { display: flex; gap: 7px; }
+  .windowBar .dots span { width: 10px; height: 10px; border-radius: 50%; }
+  .windowBar .dots span:nth-child(1) { background: #ff5f57; }
+  .windowBar .dots span:nth-child(2) { background: #ffbd2e; }
+  .windowBar .dots span:nth-child(3) { background: #28c840; }
+
+  textarea, pre {
+    width: 100%;
+    background: rgba(6, 5, 4, 0.8);
+    color: #f2ede2;
+    border: none;
+    padding: 20px;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.79rem;
+    line-height: 1.75;
+    outline: none;
+    caret-color: #ffb45a;
+  }
+  textarea { height: 240px; resize: vertical; display: block; }
+  textarea::placeholder { color: #5c5142; }
+  pre { max-height: 460px; overflow: auto; white-space: pre; margin: 0; }
+  pre::-webkit-scrollbar, textarea::-webkit-scrollbar { width: 8px; height: 8px; }
+  pre::-webkit-scrollbar-thumb, textarea::-webkit-scrollbar-thumb {
+    background: #3a2f22;
+    border-radius: 4px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
   }
   button {
-    background: linear-gradient(135deg, #3b5bdb, #5f3dc4);
-    color: #fff;
     border: none;
-    padding: 12px 26px;
-    border-radius: 10px;
-    font-size: 0.85rem;
+    padding: 15px 28px;
+    border-radius: 13px;
+    font-family: inherit;
+    font-size: 0.8rem;
     font-weight: 700;
+    letter-spacing: 0.7px;
     cursor: pointer;
-    letter-spacing: 0.6px;
-    transition: transform 0.12s, box-shadow 0.15s, background 0.15s;
-    box-shadow: 0 6px 18px rgba(59, 91, 219, 0.35);
+    transition: transform 0.12s, box-shadow 0.18s, background 0.18s;
   }
-  button:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 10px 24px rgba(59, 91, 219, 0.5);
+  #genBtn {
+    background: linear-gradient(135deg, #ffb45a, #ff8f3a);
+    color: #2a1408;
+    box-shadow: 0 10px 26px rgba(255,180,90,0.4);
   }
-  button:active { transform: translateY(0); }
+  #genBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(255,180,90,0.55);
+  }
   #copyBtn {
-    background: linear-gradient(135deg, #2b8a3e, #2f9e44);
-    box-shadow: 0 6px 18px rgba(43, 138, 62, 0.35);
+    background: rgba(255,255,255,0.05);
+    color: #f0eadf;
+    border: 1px solid rgba(255,255,255,0.15);
   }
   #copyBtn:hover {
-    box-shadow: 0 10px 24px rgba(43, 138, 62, 0.5);
+    transform: translateY(-2px);
+    background: rgba(240,168,255,0.14);
+    border-color: rgba(240,168,255,0.5);
+    color: #f0a8ff;
   }
+  button:active { transform: translateY(0) scale(0.98); }
+
   #status {
-    font-size: 0.75rem;
-    color: #51cf66;
-    margin-top: 12px;
-    min-height: 1.1em;
+    margin-top: 14px;
+    font-size: 0.76rem;
+    color: #8ce0a8;
+    min-height: 1.2em;
     letter-spacing: 0.4px;
   }
-  footer {
+
+  .footnote {
     text-align: center;
-    color: #4a4a5a;
-    font-size: 0.7rem;
-    letter-spacing: 1px;
-    margin-top: 40px;
+    font-size: 0.65rem;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: #6a5c48;
+    margin-top: 50px;
   }
-  @media (max-width: 600px) {
-    .wrap { padding: 28px 14px 48px; }
-    header h1 { font-size: 1.3rem; }
+  .footnote b { color: #ecd2ab; font-weight: 600; }
+
+  @media (max-width: 560px) {
+    .shell { padding: 40px 16px 70px; }
+    h1 { font-size: 1.9rem; }
+    textarea { height: 200px; }
+    pre { max-height: 320px; }
+    button { padding: 12px 20px; font-size: 0.76rem; }
+    .pill { display: none; }
   }
 </style>
 </head>
 <body>
 
-<video id="bgVideo" autoplay muted loop playsinline preload="auto">
+<video id="bgVideo" autoplay muted loop playsinline preload="metadata">
   <source src="https://files.catbox.moe/5jmfae.mp4" type="video/mp4">
 </video>
 <div id="bgOverlay"></div>
+<div id="vignette"></div>
 <button id="soundBtn" title="Toggle sound">🔊</button>
 
-<div class="wrap">
-  <header>
-    <h1>FUNCTION → LOOP</h1>
-    <p>paste your function · add loop + successCount + console.log inside it</p>
-  </header>
+<div class="shell">
+  <div class="topRow">
+    <div class="badge"><span class="dot"></span> auto injector</div>
+    <div class="pill">v<b>2.0</b> · ready</div>
+  </div>
 
-  <div class="panel">
-    <h3>1. Paste your function</h3>
+  <div class="eyebrow">function transformer</div>
+  <h1>Paste code.<br>Get it <em>looped</em>.</h1>
+  <p class="lede">Drop your function in. The loop, success counter, and console.log get written straight into your function body — nothing else changes.</p>
+
+  <div class="chips">
+    <div class="c"><b>50×</b> loop</div>
+    <div class="c"><b>3</b> injected</div>
+    <div class="c">auto mode</div>
+    <div class="c"><b>1</b> function out</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="window">
+    <div class="windowBar">
+      <span class="label">Input · your function</span>
+      <div class="dots"><span></span><span></span><span></span></div>
+    </div>
     <textarea id="input" placeholder="async function UI(sock, target) { ... }"></textarea>
   </div>
 
-  <div class="panel">
-    <h3>2. Generate</h3>
-    <div class="btnRow">
-      <button id="genBtn">⚙ Generate</button>
-      <button id="copyBtn">📋 Copy</button>
-    </div>
-    <div id="status"></div>
+  <div class="actions">
+    <button id="genBtn">⚙ Generate</button>
+    <button id="copyBtn">📋 Copy</button>
   </div>
+  <div id="status"></div>
 
-  <div class="panel">
-    <h3>3. Output</h3>
+  <div class="window" style="margin-top: 26px;">
+    <div class="windowBar">
+      <span class="label">Output · looped</span>
+      <div class="dots"><span></span><span></span><span></span></div>
+    </div>
     <pre id="output"></pre>
   </div>
 
-  <footer>loop · successCount · console.log — added inside your function</footer>
+  <div class="footnote">loop · <b>successCount</b> · console.log</div>
 </div>
 
 <script>
@@ -256,9 +380,6 @@ function generate() {
   const body = code.slice(braces.open + 1, braces.close);
   const afterBody = code.slice(braces.close);
 
-  const isAsync = /async\s+(?:function\s+[A-Za-z_$][\w$]*|(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>)/.test(code);
-  const awaitKw = isAsync ? 'await ' : '';
-
   const wrappedBody = `
   console.log(\`🖥️ Mulai kirim ke \${target}\`);
 
@@ -284,7 +405,7 @@ ${body.split('\n').map((l) => '      ' + l).join('\n')}
 
   output.textContent = beforeBody + wrappedBody + afterBody;
   status.textContent = 'Done — loop, successCount, console.log added inside your function.';
-  status.style.color = '#51cf66';
+  status.style.color = '#8ce0a8';
 }
 
 genBtn.addEventListener('click', generate);
@@ -294,7 +415,7 @@ copyBtn.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(output.textContent);
     status.textContent = 'Copied to clipboard.';
-    status.style.color = '#51cf66';
+    status.style.color = '#8ce0a8';
   } catch {
     const range = document.createRange();
     range.selectNode(output);
@@ -302,30 +423,22 @@ copyBtn.addEventListener('click', async () => {
     window.getSelection().addRange(range);
     document.execCommand('copy');
     status.textContent = 'Copied.';
-    status.style.color = '#51cf66';
+    status.style.color = '#8ce0a8';
   }
 });
 
 const bgVideo = document.getElementById('bgVideo');
 const soundBtn = document.getElementById('soundBtn');
-
 bgVideo.volume = 0.6;
 bgVideo.muted = true;
 
 function attemptPlay() {
   const p = bgVideo.play();
   if (p && typeof p.catch === 'function') {
-    p.catch(() => {
-      setTimeout(attemptPlay, 500);
-    });
+    p.catch(() => {});
   }
 }
-
 attemptPlay();
-
-bgVideo.addEventListener('canplay', attemptPlay);
-bgVideo.addEventListener('loadeddata', attemptPlay);
-bgVideo.addEventListener('stalled', attemptPlay);
 
 let unlocked = false;
 function unlockAudio() {
@@ -339,7 +452,6 @@ function unlockAudio() {
   document.removeEventListener('keydown', unlockAudio);
   document.removeEventListener('touchstart', unlockAudio);
 }
-
 document.addEventListener('click', unlockAudio);
 document.addEventListener('keydown', unlockAudio);
 document.addEventListener('touchstart', unlockAudio);

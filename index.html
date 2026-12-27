@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ꜰᴜɴᴄᴛɪᴏɴ → ʟᴏᴏᴩ ɢᴇɴᴇʀᴀᴛᴏʀ</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: #e6e6e6;
+    overflow-x: hidden;
+    position: relative;
+  }
+  #bgVideo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+  }
+  #bgOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 0%, rgba(10,10,20,0.55), rgba(4,4,10,0.88));
+    z-index: -1;
+  }
+  #soundBtn {
+    display: none;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 24px 64px;
+    position: relative;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  header h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, #8ab4ff, #da77f2, #74c0fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 8px;
+  }
+  header p {
+    color: #9aa0b0;
+    font-size: 0.78rem;
+    letter-spacing: 0.5px;
+  }
+  .panel {
+    background: rgba(14, 14, 22, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  }
+  h3 {
+    color: #8ab4ff;
+    font-size: 0.78rem;
+    margin: 0 0 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h3::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #8ab4ff;
+    box-shadow: 0 0 8px #8ab4ff;
+  }
+  textarea, pre {
+    width: 100%;
+    background: rgba(6, 6, 12, 0.85);
+    color: #e6e6e6;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 14px;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  textarea { height: 240px; resize: vertical; }
+  textarea:focus {
+    border-color: #4a6fa5;
+    box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.18);
+  }
+  pre {
+    max-height: 560px;
+    overflow: auto;
+    white-space: pre;
+  }
+  pre::-webkit-scrollbar, textarea::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  pre::-webkit-scrollbar-thumb, textarea::-webkit-scrollbar-thumb {
+    background: #2a2a38;
+    border-radius: 4px;
+  }
+  .btnRow {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  button {
+    background: linear-gradient(135deg, #3b5bdb, #5f3dc4);
+    color: #fff;
+    border: none;
+    padding: 12px 26px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.6px;
+    transition: transform 0.12s, box-shadow 0.15s, background 0.15s;
+    box-shadow: 0 6px 18px rgba(59, 91, 219, 0.35);
+  }
+  button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(59, 91, 219, 0.5);
+  }
+  button:active { transform: translateY(0); }
+  #copyBtn {
+    background: linear-gradient(135deg, #2b8a3e, #2f9e44);
+    box-shadow: 0 6px 18px rgba(43, 138, 62, 0.35);
+  }
+  #copyBtn:hover {
+    box-shadow: 0 10px 24px rgba(43, 138, 62, 0.5);
+  }
+  #status {
+    font-size: 0.75rem;
+    color: #51cf66;
+    margin-top: 12px;
+    min-height: 1.1em;
+    letter-spacing: 0.4px;
+  }
+  footer {
+    text-align: center;
+    color: #4a4a5a;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    margin-top: 40px;
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 28px 14px 48px; }
+    header h1 { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<video id="bgVideo" autoplay muted loop playsinline preload="auto">
+  <source src="https://files.catbox.moe/5jmfae.mp4" type="video/mp4">
+</video>
+<div id="bgOverlay"></div>
+<button id="soundBtn" title="Toggle sound">🔊</button>
+
+<div class="wrap">
+  <header>
+    <h1>FUNCTION → LOOP</h1>
+    <p>paste your function · add loop + successCount + console.log inside it</p>
+  </header>
+
+  <div class="panel">
+    <h3>1. Paste your function</h3>
+    <textarea id="input" placeholder="async function UI(sock, target) { ... }"></textarea>
+  </div>
+
+  <div class="panel">
+    <h3>2. Generate</h3>
+    <div class="btnRow">
+      <button id="genBtn">⚙ Generate</button>
+      <button id="copyBtn">📋 Copy</button>
+    </div>
+    <div id="status"></div>
+  </div>
+
+  <div class="panel">
+    <h3>3. Output</h3>
+    <pre id="output"></pre>
+  </div>
+
+  <footer>loop · successCount · console.log — added inside your function</footer>
+</div>
+
+<script>
+const input = document.getElementById('input');
+const output = document.getElementById('output');
+const genBtn = document.getElementById('genBtn');
+const copyBtn = document.getElementById('copyBtn');
+const status = document.getElementById('status');
+
+function findBodyBraces(code) {
+  const fnIdx = code.search(/(?:async\s+)?function\s+[A-Za-z_$][\w$]*\s*\(/);
+  const arrowIdx = code.search(/(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*(?:async\s*)?\([^)]*\)\s*=>/);
+  const arrowIdx2 = code.search(/(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*(?:async\s*)?[A-Za-z_$][\w$]*\s*=>/);
+
+  let start = -1;
+  if (fnIdx !== -1) start = code.indexOf('{', fnIdx);
+  else if (arrowIdx !== -1) start = code.indexOf('{', arrowIdx);
+  else if (arrowIdx2 !== -1) start = code.indexOf('{', arrowIdx2);
+
+  if (start === -1) return null;
+
+  let depth = 0;
+  for (let i = start; i < code.length; i++) {
+    const c = code[i];
+    if (c === '{') depth++;
+    else if (c === '}') {
+      depth--;
+      if (depth === 0) return { open: start, close: i };
+    }
+  }
+  return null;
+}
+
+function generate() {
+  const code = input.value.trim();
+  if (!code) {
+    status.textContent = 'Paste a function first.';
+    status.style.color = '#ff6b6b';
+    return;
+  }
+
+  const braces = findBodyBraces(code);
+  if (!braces) {
+    status.textContent = 'Could not find function body.';
+    status.style.color = '#ff6b6b';
+    return;
+  }
+
+  const beforeBody = code.slice(0, braces.open + 1);
+  const body = code.slice(braces.open + 1, braces.close);
+  const afterBody = code.slice(braces.close);
+
+  const isAsync = /async\s+(?:function\s+[A-Za-z_$][\w$]*|(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>)/.test(code);
+  const awaitKw = isAsync ? 'await ' : '';
+
+  const wrappedBody = `
+  console.log(\`🖥️ Mulai kirim ke \${target}\`);
+
+  let successCount = 0;
+  let failCount = 0;
+
+  for (let i = 0; i < 50; i++) {
+    try {
+${body.split('\n').map((l) => '      ' + l).join('\n')}
+      successCount++;
+      console.log(\`✅ [\${i + 1}/50] sukses → \${target}\`);
+    } catch (err) {
+      failCount++;
+      console.log(\`❌ [\${i + 1}/50] gagal: \${err.message}\`);
+    }
+
+    await new Promise((r) => setTimeout(r, Math.floor(Math.random() * 900) + 100));
+  }
+
+  console.log(\`📊 Selesai! ✅ \${successCount} | ❌ \${failCount} → \${target}\`);
+  return { successCount, failCount };
+`;
+
+  output.textContent = beforeBody + wrappedBody + afterBody;
+  status.textContent = 'Done — loop, successCount, console.log added inside your function.';
+  status.style.color = '#51cf66';
+}
+
+genBtn.addEventListener('click', generate);
+
+copyBtn.addEventListener('click', async () => {
+  if (!output.textContent) return;
+  try {
+    await navigator.clipboard.writeText(output.textContent);
+    status.textContent = 'Copied to clipboard.';
+    status.style.color = '#51cf66';
+  } catch {
+    const range = document.createRange();
+    range.selectNode(output);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    document.execCommand('copy');
+    status.textContent = 'Copied.';
+    status.style.color = '#51cf66';
+  }
+});
+
+const bgVideo = document.getElementById('bgVideo');
+const soundBtn = document.getElementById('soundBtn');
+
+bgVideo.volume = 0.6;
+bgVideo.muted = true;
+
+function attemptPlay() {
+  const p = bgVideo.play();
+  if (p && typeof p.catch === 'function') {
+    p.catch(() => {
+      setTimeout(attemptPlay, 500);
+    });
+  }
+}
+
+attemptPlay();
+
+bgVideo.addEventListener('canplay', attemptPlay);
+bgVideo.addEventListener('loadeddata', attemptPlay);
+bgVideo.addEventListener('stalled', attemptPlay);
+
+let unlocked = false;
+function unlockAudio() {
+  if (unlocked) return;
+  unlocked = true;
+  bgVideo.muted = false;
+  bgVideo.volume = 0.6;
+  attemptPlay();
+  soundBtn.textContent = '🔊';
+  document.removeEventListener('click', unlockAudio);
+  document.removeEventListener('keydown', unlockAudio);
+  document.removeEventListener('touchstart', unlockAudio);
+}
+
+document.addEventListener('click', unlockAudio);
+document.addEventListener('keydown', unlockAudio);
+document.addEventListener('touchstart', unlockAudio);
+
+soundBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  bgVideo.muted = !bgVideo.muted;
+  if (!bgVideo.muted) {
+    bgVideo.volume = 0.6;
+    attemptPlay();
+  }
+  soundBtn.textContent = bgVideo.muted ? '🔇' : '🔊';
+});
+</script>
+</body>
+</html>
